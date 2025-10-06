@@ -109,10 +109,11 @@ class RegisterActivity : AppCompatActivity() {
                         finish()
                     }
                     .addOnFailureListener { e ->
-                        Toast.makeText(this, "Failed to save user: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                        signupButton.isEnabled = true
-                        loginButton.isEnabled = true
+                        val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: "UNKNOWN"
+                        android.util.Log.e("AUTH", "Signup error code=$code", e)
+                        Toast.makeText(this, code, Toast.LENGTH_LONG).show()
                     }
+
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, e.localizedMessage ?: "Signup failed", Toast.LENGTH_SHORT).show()

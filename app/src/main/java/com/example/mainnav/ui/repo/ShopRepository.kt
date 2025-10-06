@@ -8,9 +8,9 @@ class ShopRepository {
 
     fun getProducts(onSuccess: (List<Product>) -> Unit, onError: (String) -> Unit) {
         db.collection("products").get()
-            .addOnSuccessListener { snap ->
-                val list = snap.documents.mapNotNull { d ->
-                    val title = d.getString("title") ?: ""
+            .addOnSuccessListener { q ->
+                val list = q.documents.mapNotNull { d ->
+                    val title = d.getString("title") ?: return@mapNotNull null
                     val price = d.getDouble("price") ?: 0.0
                     val image = d.getString("imageUrl") ?: ""
                     val cat = d.getString("category") ?: ""
@@ -18,9 +18,6 @@ class ShopRepository {
                 }
                 onSuccess(list)
             }
-            .addOnFailureListener {
-                //نرمي ايرور
-                e -> onError(e.localizedMessage ?: "error")
-            }
+            .addOnFailureListener { onError(it.localizedMessage ?: "error") }
     }
 }
