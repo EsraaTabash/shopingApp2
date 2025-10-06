@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
 import com.example.mainnav.R
 import com.example.mainnav.ui.adminPanel.AdminPanelFragment
 import com.example.mainnav.ui.cart.CartFragment
@@ -14,20 +15,18 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-class MainNavActivity : AppCompatActivity() {
+class MainNavActivity : AppCompatActivity(R.layout.activity_main_nav) {
 
     private lateinit var bottomNavigationView: BottomNavigationView
 
-    private val statisticsFragment = StatisticsFragment()
-    private val adminDashboardFragment = AdminPanelFragment()
-    private val homeFragment = HomeFragment()
-    private val profileFragment = ProfileFragment()
-    private val cartFragment = CartFragment()
+    private val TAG_HOME = "tag_home"
+    private val TAG_CART = "tag_cart"
+    private val TAG_PROFILE = "tag_profile"
+    private val TAG_STATS = "tag_stats"
+    private val TAG_ADMIN = "tag_admin"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main_nav)
-        pushSampleData()
         bottomNavigationView = findViewById(R.id.bottomNavigationView)
 
         val user = FirebaseAuth.getInstance().currentUser
@@ -50,47 +49,64 @@ class MainNavActivity : AppCompatActivity() {
             }
     }
 
-    private fun setCurrentFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.frameLayout, fragment)
-            .commit()
+    private fun switchTo(tag: String, factory: () -> Fragment) {
+        val fm = supportFragmentManager
+        val current = fm.fragments.firstOrNull { it.isVisible }
+
+        val target = fm.findFragmentByTag(tag) ?: factory().also {
+            fm.commit {
+                setReorderingAllowed(true)
+                add(R.id.frameLayout, it, tag)
+            }
+        }
+
+        if (current === target) return
+
+        fm.commit {
+            setReorderingAllowed(true)
+            current?.let { hide(it) }
+            show(target)
+            setPrimaryNavigationFragment(target)
+        }
     }
 
     private fun setupBottomNav(isAdmin: Boolean) {
         bottomNavigationView.menu.clear()
         bottomNavigationView.inflateMenu(if (isAdmin) R.menu.menu_admin_bottom else R.menu.menu_user_bottom)
 
+        // شاشة البداية
         if (isAdmin) {
-            setCurrentFragment(adminDashboardFragment)
+            switchTo(TAG_ADMIN) { AdminPanelFragment() }
             bottomNavigationView.selectedItemId = R.id.nav_dashboard
         } else {
-            setCurrentFragment(homeFragment)
+            switchTo(TAG_HOME) { HomeFragment() }
             bottomNavigationView.selectedItemId = R.id.nav_home
         }
 
         bottomNavigationView.setOnItemSelectedListener { item ->
             if (bottomNavigationView.selectedItemId == item.itemId) return@setOnItemSelectedListener true
+
             when (item.itemId) {
-                R.id.nav_home -> { setCurrentFragment(homeFragment); true }
+                R.id.nav_home -> {
+                    switchTo(TAG_HOME) { HomeFragment() }; true
+                }
                 R.id.nav_cart -> {
                     if (!isAdmin) {
-                    setCurrentFragment(cartFragment); true
-                }
-                else false
+                        switchTo(TAG_CART) { CartFragment() }; true
+                    } else false
                 }
                 R.id.nav_profile -> {
-                    if (!isAdmin) {
-                        setCurrentFragment(profileFragment); true
-                    } else false
+                    switchTo(TAG_PROFILE) { ProfileFragment() }
+                    true
                 }
                 R.id.nav_statistics -> {
                     if (isAdmin) {
-                        setCurrentFragment(statisticsFragment); true
+                        switchTo(TAG_STATS) { StatisticsFragment() }; true
                     } else false
                 }
                 R.id.nav_dashboard -> {
                     if (isAdmin) {
-                        setCurrentFragment(adminDashboardFragment); true
+                        switchTo(TAG_ADMIN) { AdminPanelFragment() }; true
                     } else false
                 }
                 else -> false
@@ -118,37 +134,5 @@ class MainNavActivity : AppCompatActivity() {
                 val totalCount = snap.documents.sumOf { it.getLong("qty")?.toInt() ?: 0 }
                 setCartBadge(totalCount)
             }
-    }
-
-    val sampleCategories = listOf(
-        mapOf("name" to "Electronics", "description" to "Smart devices and gadgets"),
-        mapOf("name" to "Fashion", "description" to "Clothes and accessories")
-    )
-
-    val sampleProducts = listOf(
-        // Electronics
-        mapOf("title" to "Smartphone X", "price" to 599.99, "imageUrl" to "https://picsum.photos/200?1", "category" to "Electronics"),
-        mapOf("title" to "Wireless Headphones", "price" to 89.50, "imageUrl" to "https://picsum.photos/200?2", "category" to "Electronics"),
-        mapOf("title" to "Smartwatch Pro", "price" to 129.00, "imageUrl" to "https://picsum.photos/200?3", "category" to "Electronics"),
-        mapOf("title" to "Gaming Laptop", "price" to 999.99, "imageUrl" to "https://picsum.photos/200?4", "category" to "Electronics"),
-
-        // Fashion
-        mapOf("title" to "Men T-Shirt", "price" to 25.00, "imageUrl" to "https://picsum.photos/200?5", "category" to "Fashion"),
-        mapOf("title" to "Leather Jacket", "price" to 120.00, "imageUrl" to "https://picsum.photos/200?6", "category" to "Fashion"),
-        mapOf("title" to "Sneakers", "price" to 75.99, "imageUrl" to "https://picsum.photos/200?7", "category" to "Fashion"),
-        mapOf("title" to "Handbag", "price" to 49.99, "imageUrl" to "https://picsum.photos/200?8", "category" to "Fashion")
-    )
-    fun pushSampleData() {
-        val db = FirebaseFirestore.getInstance()
-
-        // 1) رفع الفئات
-        for (cat in sampleCategories) {
-            db.collection("categories").add(cat)
-        }
-
-        // 2) رفع المنتجات
-        for (prod in sampleProducts) {
-            db.collection("products").add(prod)
-        }
     }
 }

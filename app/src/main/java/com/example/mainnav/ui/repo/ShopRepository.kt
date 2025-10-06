@@ -14,6 +14,7 @@ class ShopRepository {
                     val price = d.getDouble("price") ?: 0.0
                     val image = d.getString("imageUrl") ?: ""
                     val cat = d.getString("category") ?: ""
+                    val requestCount = d.getLong("requestCount") ?: 0L
                     Product(d.id, title, price, image, cat)
                 }
                 onSuccess(list)

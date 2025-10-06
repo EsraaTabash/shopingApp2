@@ -5,5 +5,6 @@ data class Product(
     val title: String = "",
     val price: Double = 0.0,
     val imageUrl: String = "",
-    val category: String = ""
+    val category: String = "",
+    val requestCount: Long = 0
 )

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "799005027973",
-    "project_id": "android-d8071",
-    "storage_bucket": "android-d8071.firebasestorage.app"
+    "project_number": "400317180691",
+    "project_id": "final-f4f58",
+    "storage_bucket": "final-f4f58.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:799005027973:android:816704f65bac0998e003ec",
+        "mobilesdk_app_id": "1:400317180691:android:af16343f976f9df36d08e6",
         "android_client_info": {
           "package_name": "com.example.mainnav"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBa0I5n496xfIsHH5RxIC096GxuTzZ6kRE"
+          "current_key": "AIzaSyDJeX4pRISa26t9X39moQSs6p_hPXhVtPY"
         }
       ],
       "services": {

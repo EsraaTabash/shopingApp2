@@ -114,6 +114,7 @@ class RegisterActivity : AppCompatActivity() {
                         Toast.makeText(this, code, Toast.LENGTH_LONG).show()
                     }
 
+
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, e.localizedMessage ?: "Signup failed", Toast.LENGTH_SHORT).show()
